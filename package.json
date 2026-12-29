@@ -1,0 +1,12 @@
+{
+  "name": "scheduled-jobs",
+  "private": true,
+  "description": "Runs a web app's background jobs on a schedule while its desktop copy is closed.",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=20" },
+  "scripts": { "check": "node check.js", "run": "node run.js" },
+  "dependencies": {
+    "nodemailer": "6.10.1",
+    "playwright": "1.63.0"
+  }
+}

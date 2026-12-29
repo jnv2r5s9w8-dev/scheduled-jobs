@@ -1,0 +1,44 @@
+# Every 15 minutes: if the desktop copy isn't open, run the app's background jobs.
+name: Scheduled jobs
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: standin
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OA_SITE: ${{ secrets.SITE_URL }}
+      OA_STANDIN_EMAIL: ${{ secrets.STANDIN_EMAIL }}
+      OA_STANDIN_PASSWORD: ${{ secrets.STANDIN_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Is the desktop copy open?
+        id: check
+        run: node check.js
+      - name: Keep the browser between runs
+        if: steps.check.outputs.skip != 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: browser-${{ hashFiles('package-lock.json') }}
+      - name: Get ready
+        if: steps.check.outputs.skip != 'true'
+        run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Run the jobs
+        if: steps.check.outputs.skip != 'true'
+        run: node run.js
+        env:
+          OA_GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          OA_GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          OA_TEXTBEE_KEY: ${{ secrets.TEXTBEE_KEY }}
