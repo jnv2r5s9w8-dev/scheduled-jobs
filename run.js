@@ -149,7 +149,8 @@ async function main(opts) {
     if (out.skipped === 'pc') { say('The program came on on the PC, so it does the jobs itself.'); return 0; }
     if (out.skipped === 'setup') { say('The program on the PC doesn\'t have the 1.0.203 update yet, so the stand-in waits.'); return 0; }
     say('Ran ' + out.ran.length + ' job' + (out.ran.length === 1 ? '' : 's') + '.');
-    say('Sent ' + count.emails + ' email' + (count.emails === 1 ? '' : 's') + ' and ' + count.texts + ' text' + (count.texts === 1 ? '' : 's') + '.' + (count.failed ? ' ' + count.failed + ' couldn\'t be sent.' : ''));
+    const texts = count.texts + (out.queued || 0);
+    say('Sent ' + count.emails + ' email' + (count.emails === 1 ? '' : 's') + ' and ' + texts + ' text' + (texts === 1 ? '' : 's') + '.' + (count.failed ? ' ' + count.failed + ' couldn\'t be sent.' : ''));
     if (out.errors.length) say(out.errors.length + ' job' + (out.errors.length === 1 ? '' : 's') + ' had a problem: the program\'s Settings say which.');
     if (pageErrors) say(pageErrors + ' error' + (pageErrors === 1 ? '' : 's') + ' in the page.');
     return out.errors.length || count.failed ? 1 : 0;
